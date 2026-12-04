@@ -5,6 +5,7 @@ const logger = require('./config/logger');
 const pinohttp = require('pino-http');
 const GlobalErrorHandler = require('./middleware/GlobalErrorHandler');
 const GlobalError = require('./utils/GlobalError');
+const authRoute = require('./routes/authroute');
 
 const app = express();
 
@@ -16,9 +17,8 @@ app.get('/api/health',(req,res)=>{
     res.json({status:'OK'});
 });
 
-app.use((err, req, res, next) => {
-    throw new GlobalError('Route is not Found',404);
-});
+app.use('/api/auth', authRoute);
+
 app.use(GlobalErrorHandler);
 
 
