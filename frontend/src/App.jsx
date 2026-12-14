@@ -2,6 +2,10 @@ import LandingPage from './pages/landingpage/landingpage'
 import { useEffect, useState } from 'react'
 import AuthDialog from './components/AuthDialog'
 import DashboardPage from './pages/dashboard/dashboard'
+import NotesPage from './pages/dashboard/notes/NotesPage'
+import TasksPage from './pages/dashboard/tasks/TasksPage'
+import FavoritesPage from './pages/dashboard/favorites/FavoritesPage'
+import SettingsPage from './pages/dashboard/settings/SettingsPage'
 
 /** @typedef {import('./types/auth').AuthSession} AuthSession */
 
@@ -34,11 +38,16 @@ function App() {
   }
 
   if (session) return (
-    <DashboardPage user={session.user} onLogout={() => {
+    (() => {
+      const pageProps = { user: session.user, onLogout: () => {
       try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
       setSession(null)
       window.location.hash = 'home'
-    }} />
+      }}
+      const pages = { '#notes': NotesPage, '#tasks': TasksPage, '#favorites': FavoritesPage, '#settings': SettingsPage }
+      const Page = pages[hash] || DashboardPage
+      return <Page {...pageProps} />
+    })()
   )
 
   return <>

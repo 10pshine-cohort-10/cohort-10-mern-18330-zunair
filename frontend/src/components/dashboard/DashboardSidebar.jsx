@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { ChevronDown, FileText, Heart, LayoutDashboard, ListTodo, LogOut, Search, Settings } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { FileText, Heart, LayoutDashboard, Search, Settings, LogOut } from 'lucide-react'
+import logo from '../../assets/SN.png'
 
 const sections = [
   {
@@ -7,7 +8,6 @@ const sections = [
     links: [
       { label: 'Dashboard', href: '#dashboard', icon: LayoutDashboard },
       { label: 'Notes', href: '#notes', icon: FileText },
-      { label: 'Tasks', href: '#tasks', icon: ListTodo },
       { label: 'Favorites', href: '#favorites', icon: Heart },
     ],
   },
@@ -17,32 +17,56 @@ const sections = [
   },
 ]
 
+const activeLabelFromHash = () =>
+  sections.flatMap((section) => section.links).find((link) => link.href === window.location.hash)?.label || 'Dashboard'
+
 export default function DashboardSidebar({ user, onLogout }) {
-  const [active, setActive] = useState('Dashboard')
+  const [active, setActive] = useState(activeLabelFromHash)
+
+  useEffect(() => {
+    const syncActive = () => setActive(activeLabelFromHash())
+    window.addEventListener('hashchange', syncActive)
+    return () => window.removeEventListener('hashchange', syncActive)
+  }, [])
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col overflow-hidden border-r border-white/10 bg-[#0F172B] px-4 py-5 text-white shadow-[8px_0_32px_-12px_rgba(15,23,43,0.5)] lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col overflow-hidden border-r border-white/70 bg-white/55 px-4 py-5 text-slate-900 shadow-[8px_0_32px_-12px_rgba(99,102,241,0.2)] backdrop-blur-xl lg:flex">
       <div className="w-full">
-        <a href="#dashboard" className="relative flex items-center gap-2 px-1 pb-4 text-white">
-          <span className="grid size-7 place-items-center rounded-md bg-white text-xs font-bold text-[#0F172B]">S</span>
-          <span className="text-sm font-bold tracking-tight">StackNote</span>
-          <ChevronDown className="size-3 text-white" />
-        </a>
+        
 
-        <label className="group mt-3 flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/10 px-3 text-white transition-all duration-200 focus-within:border-white/30 focus-within:bg-white/15">
-          <Search className="size-4 shrink-0 text-white" />
+<a
+  href="#dashboard"
+  className="relative flex items-center gap-2 px-1 pb-4"
+>
+  <img
+    src={logo}
+    alt="StackNote"
+    className="h-15 w-auto max-w-full object-contain"
+  />
+
+  <span className="font-['Poppins'] text-xl font-extrabold tracking-tight text-[#0F172B] mt-1">
+    Stack<span className="font-medium text-slate-500">Notes</span>
+  </span>
+</a>
+
+<hr className="mb-2 border-slate-300/80" />
+
+
+
+        <label className="group mt-3 flex h-10 items-center gap-2 rounded-lg border border-white bg-white px-3 text-slate-500 transition-all duration-200 focus-within:border-slate-300 focus-within:bg-white/85">
+          <Search className="size-4 shrink-0 text-slate-500" />
           <input
-            className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-white outline-none placeholder:font-normal placeholder:text-white/50"
+            className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
             placeholder="Search anything..."
           />
-          <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white">⌘K</kbd>
+          <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] text-white">⌘ K</kbd>
         </label>
       </div>
 
       <nav className="relative mt-5 flex flex-col gap-5">
         {sections.map((section) => (
           <div key={section.title}>
-            <p className="px-2 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+            <p className="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               {section.title}
             </p>
             <div className="mt-2 space-y-1">
@@ -54,12 +78,12 @@ export default function DashboardSidebar({ user, onLogout }) {
                     href={href}
                     onClick={() => setActive(label)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-medium text-white transition-colors ${
-                      isActive ? 'bg-white/15 ring-1 ring-white/10' : 'hover:bg-white/10'
+                    className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-600 transition-colors ${
+                      isActive ? 'bg-white text-slate-950 ring-1 ring-white' : 'hover:bg-white/60 hover:text-slate-900'
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-white" />
+                      <span className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-slate-900" />
                     )}
                     <Icon className="size-3.5" />
                     {label}
@@ -71,22 +95,13 @@ export default function DashboardSidebar({ user, onLogout }) {
         ))}
       </nav>
 
-      <div className="relative mt-auto flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 p-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-xs font-semibold text-[#0F172B]">
-          {user.name?.[0]?.toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold text-white">{user.name}</p>
-          <p className="truncate text-[10px] text-white/60">{user.email}</p>
-        </div>
-        <button
-          onClick={onLogout}
-          aria-label="Log out"
-          className="grid size-8 place-items-center rounded-lg text-white transition-colors hover:bg-white/15"
-        >
-          <LogOut className="size-4" />
-        </button>
-      </div>
+      
+<div className="relative mt-auto flex items-center gap-2 rounded-xl bg-slate-900 p-2 text-white shadow-[0_10px_22px_-14px_rgba(15,23,42,0.8)]">
+  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-200 text-xs font-bold text-slate-900">{user?.name?.[0]?.toUpperCase()}</span>
+  <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{user?.name}</p><p className="truncate text-[10px] text-slate-300">{user?.email || 'StackNote member'}</p></div>
+  <button onClick={onLogout} aria-label="Log out" className="grid size-8 place-items-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"><LogOut className="size-4" /></button>
+</div>
+
     </aside>
   )
 }

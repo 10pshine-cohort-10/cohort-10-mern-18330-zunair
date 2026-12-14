@@ -1,4 +1,5 @@
 require('dotenv').config();
+const notesRoutes = require('./routes/notesroute');
 
 if (!process.env.JWT_SECRET?.trim()) {
   throw new Error('JWT_SECRET is required');
@@ -33,6 +34,8 @@ app.get('/api/health',(req,res)=>{
 });
 
 app.use('/api/auth', authRoute);
+app.use('/api/notes', notesRoutes);
+
 
 app.use('/api', (req, res, next) => {
   next(new GlobalError('API route not found', 404));
