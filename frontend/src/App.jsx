@@ -1,7 +1,11 @@
 import LandingPage from './pages/landingpage/landingpage'
 import { useEffect, useState } from 'react'
 import AuthDialog from './components/AuthDialog'
-import DashboardPreview from './components/landingcomponents/DashboardPreview'
+import DashboardPage from './pages/dashboard/dashboard'
+import NotesPage from './pages/dashboard/notes/NotesPage'
+import TasksPage from './pages/dashboard/tasks/TasksPage'
+import FavoritesPage from './pages/dashboard/favorites/FavoritesPage'
+import SettingsPage from './pages/dashboard/settings/SettingsPage'
 
 /** @typedef {import('./types/auth').AuthSession} AuthSession */
 
@@ -28,22 +32,22 @@ function App() {
 
   /** @param {AuthSession} data */
   function enterDashboard(data) {
-    sessionStorage.setItem('stacknote.session', JSON.stringify(data))
+    try { sessionStorage.setItem('stacknote.session', JSON.stringify(data)) } catch { /* Storage is optional. */ }
     setSession(data)
     window.location.hash = 'dashboard'
   }
 
   if (session) return (
-    <main className="mx-auto max-w-7xl p-5 [&_header]:mb-5 [&_header]:flex [&_header]:items-center [&_header]:justify-between [&_h1]:text-2xl [&_h1]:font-bold">
-      <header><h1>Welcome, {session.user.name}</h1>
-        <button className="inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold transition hover:-translate-y-0.5 bg-slate-900 text-white shadow-lg hover:bg-slate-800" onClick={() => {
-          sessionStorage.removeItem('stacknote.session')
-          setSession(null)
-          window.location.hash = 'home'
-        }}>Log out</button>
-      </header>
-      <DashboardPreview />
-    </main>
+    (() => {
+      const pageProps = { user: session.user, onLogout: () => {
+      try { sessionStorage.removeItem('stacknote.session') } catch { /* Local logout still continues. */ }
+      setSession(null)
+      window.location.hash = 'home'
+      }}
+      const pages = { '#notes': NotesPage, '#tasks': TasksPage, '#favorites': FavoritesPage, '#settings': SettingsPage }
+      const Page = pages[hash] || DashboardPage
+      return <Page {...pageProps} />
+    })()
   )
 
   return <>
