@@ -1,7 +1,7 @@
-require('dotenv').config();
 const notesRoutes = require('./routes/notesroute');
+const env = require('./config/env');
 
-if (!process.env.JWT_SECRET?.trim()) {
+if (!env.jwtSecret?.trim()) {
   throw new Error('JWT_SECRET is required');
 }
 
@@ -15,7 +15,7 @@ const authRoute = require('./routes/authroute');
 
 const app = express();
 
-app.use(cors({origin: process.env.FRONTEND_URL}));
+app.use(cors({ origin: env.frontendUrl }));
 app.use(express.json());
 app.use(pinohttp({
   logger,

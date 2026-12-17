@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const GlobalError = require('../utils/GlobalError');
+const env = require('../config/env');
 
 const AuthenticationMiddleware = (req, res, next) => {
   const authheader = req.headers.authorization;
@@ -11,7 +12,7 @@ const AuthenticationMiddleware = (req, res, next) => {
   const token = authheader.split(' ')[1];
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.jwtSecret);
 
     req.user = {
       id: decoded.id,
