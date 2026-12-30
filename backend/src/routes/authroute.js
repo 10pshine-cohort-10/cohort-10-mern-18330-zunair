@@ -3,11 +3,13 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const GlobalError = require("../utils/GlobalError");
 const pool = require("../config/db");
+const env = require('../config/env');
 const {rateLimit } = require("express-rate-limit");
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 5, 
+  skipSuccessfulRequests: true,
   message: {
   success: false,
   message: "Too many requests please try again after 15 minutes",
@@ -20,8 +22,8 @@ function normalizeEmail(value) {
 }
 
 function token(user) {
-  return jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  return jwt.sign({ id: user.id }, env.jwtSecret, {
+    expiresIn: env.jwtExpiresIn,
   });
 }
 
@@ -34,6 +36,9 @@ router.post('/register', limiter, async (req, res, next) => {
     }
     if (password.length < 6) {
       return next(new GlobalError('password must be at least 6 characters', 400));
+    }
+    if (Buffer.byteLength(password, 'utf8') > 72) {
+      return next(new GlobalError('password must be 72 bytes or fewer', 400));
     }
 
     const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email]);

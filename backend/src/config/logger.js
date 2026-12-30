@@ -1,6 +1,7 @@
 const pino = require('pino');
+const env = require('./env');
 const logger = pino({
-    level: process.env.LOG_LEVEL || 'info',
+    level: env.logLevel,
     redact: {
         paths: [
             'req.headers.authorization',
@@ -13,7 +14,7 @@ const logger = pino({
         remove: true,
     },
     transport: 
-    process.env.NODE_ENV !== 'production'
+    env.nodeEnv !== 'production'
         ? {
             target: 'pino-pretty',  
             options: {

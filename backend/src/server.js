@@ -1,23 +1,27 @@
 const app = require('./app');
 const logger = require('./config/logger');
 const pool = require('./config/db');
-const PORT = process.env.PORT || 5000;
+const env = require('./config/env');
 
 const startServer = async () => {
     try {
         await pool.query('SELECT 1');
         logger.info('Database connection established successfully.');
 
-        const server = app.listen(PORT, () => {
-          logger.info(`backend server started on ${PORT}`);
+        const server = app.listen(env.port, () => {
+          logger.info(`backend server started on ${env.port}`);
         });
 
-        server.on('error', (error) => {
+        server.on('error', async (error) => {
           logger.error(
             { errorType: error.name, code: error.code },
             'Unable to start backend server'
           );
-          process.exitCode = 1;
+          try {
+            await pool.end();
+          } finally {
+            process.exit(1);
+          }
         });
     }
     catch (error) {
